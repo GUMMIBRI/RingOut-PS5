@@ -1,0 +1,54 @@
+--- a/ModernGekko/vendor/dolphin/Source/Core/AudioCommon/Mixer.cpp
++++ b/ModernGekko/vendor/dolphin/Source/Core/AudioCommon/Mixer.cpp
+@@ -17,6 +17,7 @@
+ #include "Core/Config/MainSettings.h"
+ #include "Core/Core.h"
+ #include "Core/System.h"
++
+ 
+ static u32 DPL2QualityToFrameBlockSize(AudioCommon::DPL2Quality quality)
+ {
+@@ -552,7 +553,9 @@
+ 
+   m_queue_head.store(next_head, std::memory_order_release);
+   m_queue_fading.store(false, std::memory_order_relaxed);
+-  m_queue_looping.store(false, std::memory_order_relaxed);
++  // The PS5 game FIFOs keep recovery state on the consumer only.
++  if (this != &m_mixer->m_dma_mixer && this != &m_mixer->m_streaming_mixer)
++    m_queue_looping.store(false, std::memory_order_relaxed);
+   m_has_received_audio.store(true, std::memory_order_release);
+ }
+ 
+@@ -570,7 +573,31 @@
+     tail = (head - gap) & GRANULE_QUEUE_MASK;
+   }
+ 
+-  // Checks to see if the queue is empty.
++  // The PS5 audio device can request several hops in a single callback.
++  // Never move the read pointer back into memory returned to the producer.
++  // Each window overlaps the previous one by 128 frames, so a zero window
++  // lets the last real one taper naturally and the next one fade back in.
++  if (this == &m_mixer->m_dma_mixer || this == &m_mixer->m_streaming_mixer)
++  {
++    const auto available = static_cast<unsigned>((head - tail) & GRANULE_QUEUE_MASK);
++    const bool recovering = m_queue_looping.load(std::memory_order_relaxed);
++    const bool running = (available == 0 || recovering) &&
++                         Core::GetState(Core::System::GetInstance()) == Core::State::Running;
++    // Once new audio arrives, allow one extra hop for a short refill if
++    // only one window is ready. Never wait in the callback or strand it.
++    const bool refill = recovering && available == 1 && running &&
++                        m_mixer->m_config_fill_audio_gaps;
++    m_queue_looping.store(available == 0 && running, std::memory_order_relaxed);
++    if (!available || refill)
++    {
++      granule->fill(StereoPair{});
++      return false;
++    }
++    *granule = m_queue[tail];
++    m_queue_tail.store((tail + 1) & GRANULE_QUEUE_MASK, std::memory_order_release);
++    return false;
++  }
++
+   std::size_t next_tail = (tail + 1) & GRANULE_QUEUE_MASK;
+   if (next_tail == head)
+   {

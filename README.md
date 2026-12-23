@@ -1,9 +1,17 @@
-# RingOut PS5 source changes
+# Soul Calibur 2 (RO) · RingOut 1.1 Beta for PS5
 
-Source-only contribution against [jackpoison-prog/RingOut](https://github.com/jackpoison-prog/RingOut), commit `3ed13df7f13674a02be275cffc27eae91b723aa8`. `tracked-changes.patch` contains changes to baseline files; the `ModernGekko` and `tools` directories contain newly added source files. Apply the patch and copy these files into a separately obtained checkout at the pinned commit. The patch was checked against the baseline Git index. The public baseline's own distribution contents and licenses remain its maintainers' responsibility; it is not embedded or republished here.
+[Installation and upgrades](SETUP.md) · [Source and licenses](SOURCE-NOTICES.md) · [Windows Setup Kit](https://github.com/GUMMIBRI/RingOut-PS5/releases/download/v1.0.0-beta/RingOut-1.0-Beta-Windows-Setup.zip)
 
-The runtime derives from Dolphin and ModernGekko (GPL-2.0-or-later); the upstream RingOut project is GPL-2.0-or-later. The baseline project also uses DolRecomp (GPL-3.0-or-later) as a separate tool. The upstream RingOut, ModernGekko, and Dolphin license texts are retained in `LICENSE` and `licenses/`. The roster tools retain their GPL-3.0-or-later notice and license in `tools/roster/`. See the baseline README for its full component credits and licensing.
+The mixer consumes the last available game audio window once and lets the previous window fade when the queue runs dry. Long delays can still cause audible gaps. The Vulkan driver has been updated to RADV 1ba9874f. This unofficial release requires your own US GameCube disc.
 
-No game data, translated guest code, DSP ROMs, fonts, compiled binaries, or original image includes are included. `ModernGekko/ps5/build-native.py` records the existing Windows PS5 native recipe and depends on local PS5 SDK/toolchain, pre-existing host build metadata, dependency archives, and a locally generated guest module; it is not a portable one-command build. Never redistribute generated game code or private inputs. Paths in that recipe are historical local configuration and need adaptation. This is a source snapshot, not a complete build or a tested release.
+## Build the port
 
-Upstream 2.0.1 includes Spawn and Heihachi tooling and runtime changes. PS5 guest fighters and gameplay have not been verified. The native build recipe rejects the older archives for the newer revision; it can instead accept a fresh source-matched host build with an attestation. A fresh PS5 host build and package qualification are required before console testing.
+Follow [R4-SOURCE.md](R4-SOURCE.md) to check out upstream 9339899231d9cf90282c7b4c17eb1cf0c3c4e14c and apply ringout-r4.patch. Then run the following command from the patched checkout.
+
+```sh
+git apply /path/to/audio-1.1.patch
+```
+
+Follow [the platform build recipe](platform/BUILD.md) using the updated dependency revisions in SOURCE-NOTICES.md. Build AudioCommon from the patched Mixer.cpp before attesting the host. Use the release libvulkan_radeon.ps5.a from PS5_Mesa 1ba9874f478657ccf6da72ce55f0260164cc0bd0 and SDK b83202be73e930050e00de0f1b4d9ec46c0391bf. The tested driver archive SHA-256 is 6fc63ab289d6ec5ef3b993dcd25d9dbc52a31cc855ec697c0f023a1b66172c95.
+
+The release was linked from the r4-based 8ac6a313 host with the additional optional pacing probes disabled, the patched AudioCommon objects, the updated driver and the release build ID. Startup and error reporting remain enabled. The historical patches and separate preparation tools are retained for reference. Never include player disc data or generated game modules in a public archive.

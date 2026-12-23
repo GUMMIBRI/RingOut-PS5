@@ -6,7 +6,7 @@ Keep external module loading enabled in the ModernGekko configuration. See `conf
 
 ```powershell
 python ModernGekko/ps5/attest-host-build.py --host-build PATH_TO_HOST_BUILD --jobs 4
-python ModernGekko/ps5/build-native.py --stage NEW_STAGE --build-id external-prx-20261127-r4 --host-build PATH_TO_HOST_BUILD --include-ps5-menu --trace-boot --trace-vulkan --managed-worker-stack --use-title-heap
+python ModernGekko/ps5/build-native.py --stage NEW_STAGE --build-id ringout-1.1.0-beta --host-build PATH_TO_HOST_BUILD --include-ps5-menu --trace-boot --trace-vulkan --managed-worker-stack --use-title-heap
 ```
 
 Source for the PS5 app converter and loader companion is in the pinned PSXS5 checkout. The linked SDK libc archive is the SDK's `libc.a` with `dlfcn.o` removed. The player-prepared PRX is built separately with the pinned Native App Boilerplate converter. The PS5 EBOOT link uses the external module path and has no player game archive input.

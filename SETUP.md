@@ -1,6 +1,10 @@
-# Set up RingOut 1.0 Beta
+# Set up Soul Calibur 2 (RO) · RingOut 1.1 Beta
 
 RingOut is an unofficial PS5 homebrew port of the US GameCube version of Soulcalibur II. This beta requires your own US GameCube disc image (`GRSEAF`) and one Windows PC preparation step.
+
+**Updating from 1.0 Beta** — Close RingOut and back up your existing folder. Merge the new PPSA99875 folder into the existing folder. Keep your game files, user folder and sce_module/gGRSEAF_recomp.prx. The previous Windows Setup Kit remains compatible. Launch Soul Calibur 2 (RO).
+
+**First installation**
 
 1. Extract the PS5 ZIP to the USB drive's `homebrew` folder. On the PS5, the executable should be at `/mnt/usb0/homebrew/PPSA99875/eboot.bin`. Keep the included `sys`, `sce_sys` and `sce_module/libc.prx` in place.
 2. Extract the separate **Windows Setup Kit** on your PC. Install Python 3.11 or newer, CMake, Ninja, Windows LLVM, and the public PS5 SDK v0.45. If you want Spawn or Heihachi, install Zig as well. Either add CMake, Ninja and Zig to PATH or supply their executable paths to the setup script.
